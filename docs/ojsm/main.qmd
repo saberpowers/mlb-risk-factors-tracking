@@ -1,5 +1,7 @@
 
 ---
+bibliography: ../references.bib
+csl: orthopaedic-journal-of-sports-medicine.csl
 execute:
   cache: true
   echo: false
@@ -14,7 +16,32 @@ source(file.path(root, "scripts/functions/tables.R"))
 output_dir <- file.path(root, "output")
 ```
 
+## Introduction
+
+Professional baseball pitchers face significant risk of pitching arm injuries in both Major League Baseball (MLB) and Minor League Baseball (MiLB).[@bullock_baseball_2021;@camp_summative_2018;@conte_injury_2016;@erickson_predicting_2016] More than a decade has passed since researchers identified the frequency of ulnar collateral ligament (UCL) injury in baseball pitchers as an epidemic.[@cain_outcome_2010;@conte_prevalence_2015;@ortiz_tommy_2014] In that time, the rates of UCL surgery and pitcher injured list (IL) placements have only continued to rise.[@blum_mlb_2024] Pitchers who undergo UCL surgery often return to form, but some pitchers never return to play.[@erickson_rate_2014;@fleisig_biomechanical_2015;@jiang_analysis_2014;@makhni_performance_2014] Returning pitchers typically miss more than a year of playing time, resulting in substantial economic impact.[@erickson_rate_2014;@meldau_cost_2020] Other types of pitcher injuries are smaller in impact but greater in number as the UCL accounts for only 5-7% of pitcher injuries in professional baseball.[@camp_summative_2018;@conte_injury_2016]
+
+Early research has found that pitchers who throw at higher velocities have greater risk of UCL injury.[@chalmers_fastball_2016;@defroda_risk_2016;@prodromo_pitch_2016;@whiteside_predictors_2016] Other results were mixed. Keller et al.[@keller_major_2016] found a positive association between fastball usage and UCL injury, but two later studies implicated curveball usage.[@mayo_preventing_2021;@portney_influence_2019] One study found that a less lateral release location predicted greater UCL injury risk,[@whiteside_predictors_2016] but a later study found that pitchers undergoing UCL surgery had more lateral release locations.[@portney_influence_2019] The past decade has seen a leap in technology for collecting pitch-tracking data at scale, and recent research has identified pitch-tracking risk factors for different types of pitching arm injury.[@mastroianni_advanced_2025;@mastroianni_pitch-specific_2025;@oeding_pitch-tracking_2024;@platt_association_2021] However, only pitch velocity stands out as a risk factor in multiple independent studies directly associating pitch-tracking metrics with injury outcomes.[@mastroianni_advanced_2025;@mastroianni_pitch-specific_2025;@oeding_pitch-tracking_2024] Because of the great number of pitch-tracking metrics available, these studies risk false discoveries due to multiple hypothesis testing.[@anderson_multiplying_2025;@farcomeni_review_2008]
+
+The lack of research consensus leaves professional baseball without a clear understanding of pitch-tracking risk factors for pitching arm injuries. MLB recently conducted a study in which they solicited hypotheses from more than 200 subject-matter experts across a broad spectrum of disciplines.[@blum_mlb_2024] While expert opinion is speculative, the hypotheses from the MLB report offer a focus for research attention, moderating the risk of false discoveries due to multiple hypothesis testing. The MLB report identified three categories of suspected contributors to the risk in pitching arm injuries over the last 20 years: velocity, "stuff", and max-effort pitching. Within "stuff" (a term referencing spin, break, and other non-velocity pitch-tracking metrics), experts pointed specifically to non-fastball usage, spin rate, extreme vertical movement on fastballs, and extreme horizontal movement on breaking balls (including the increasingly popular "sweeper" pitch type). The purpose of this study is to test the hypothesized risk factors from the 2024 MLB report on pitching arm IL placements, with UCL surgeries as a secondary outcome.
+
+
+## Methods
+
+### Data Collection
+
+We began with a publicly available dataset of pitcher-season summaries from comprehensive records, downloaded from the MLB Stats API using the R package sabermetrics.[@powers_sabrmetrics_2025] These records covered 2017 through 2026 for the top four levels of affiliated professional baseball: Major League Baseball (MLB), Triple-A (AAA), Double-A (AA), Single-A Advanced (A+), and Full-Season Single-A (A). We labeled each pitcher-season as majors-level if the plurality of batters faced were at the MLB level or minors level if the plurality of batters faced were at another level. The pitcher-season data included the total number of games, batters faced, and pitches across all levels. We labeled each majors-level pitcher-season as starter-role if the pitcher averaged at least 75 pitches per game; otherwise the pitcher-season was labeled as reliever-role. For minors-level pitcher-seasons the threshold was 60 pitches per game. At each level, the distribution of pitches per game is bimodal, and the threshold correspond to the valley between starter and reliever modes.
+
+We collected pitch-by-pitch tracking data from 2017 through 2025 for the major leagues and from 2021 through 2025 for the minor leagues. In the major leagues, publicly available pitch tracking data were provided by the TrackMan 3D Doppler radar system from 2017 through 2021 and by the Hawk-Eye computer vision system from 2022 through 2025. In the minor leagues, coverage was a mix of TrackMan and Hawk-Eye within each season.
+
+The data included pitch types, which were FB (four-seam fastball), SI (two-seam fastball, or sinker), CT (cutter), SL (slider), SW (sweeper), CB (curveball), KC (knuckle curve), CH (changeup), and SF (split-fingered fastball, or splitter). For each pitcher-season and pitch type, we calculated usage rate, average release speed, average spin rate, average horizontal movement, and average vertical movement, as well as 90^th^ percentile and standard deviation of release speed and spin rate. We only included pitcher-seasons with at least 20 tracked four-seam fastballs or at least 20 tracked sinkers. Additionally, we obtained pitcher-season Stuff+ and Location+ (major leagues only, 2021--2025) from FanGraphs[@mcgrattan_stuff_2023] and data on average fastball release speed in high-leverage situations (minimum 20 pitches) and in all other situations, obtained from MLB. We defined high leverage as greater than 90^th^ percentile leverage index.[@appelman_get_2008] For this calculation, fastball was defined as the pitcher's four-seam fastball or two-seam fastball (sinker), whichever was faster on average if the pitcher threw both.
+
+The MLB Health and Injury Tracking System[@pollack_developing_2016] provided injury data between 2018 and 2026. These data comprise systematic records from club athletic trainers of all injuries leading to missed playing time in the major and minor leagues. The analysis included only injuries to the pitcher's dominant arm (forearm, elbow, shoulder, clavicle) that were plausibly due to pitching; namely, the injury activity was recorded as "Pitching", "Throwing", or "Other"; or the injury type was recorded as "Overuse"; or the mechanism of injury was recorded as "Overuse Gradual Onset" or "Non Contact". Injuries were excluded if the mechanism of injury began with the keyword "Contact"; the description included the keyword "contusion"; or the detail fields matched a set of non-baseball keywords such as "accident", "scooter", "stairs", "fight", or "celebration".
+
+Individual pitcher-seasons formed the unit of observation for this study. @fig-consort details the retrospective construction of the pitcher-season cohort. Major-league coverage and minor-league coverage spanned different seasons because minor-league pitch-tracking data were only available in 2021 and beyond. The appendix presents a sensitivity analysis restricting major-league pitcher-seasons to the same period as minor-league pitcher seasons. Within the covered level-years, 84% of pitcher-seasons had sufficient prior-year pitch-tracking data to be included in the analysis. The Rice University Institutional Review Board determined this study to be exempt from formal review under Exemption Category 4 (Study # IRB-FY2026-379).
+
 ```{dot fig-consort}
+//| label: fig-consort
+//| fig-cap: CONSORT diagram illustrating construction of study cohort. Pitcher-seaons met initial inclusion criteria if the pitcher threw at least one pitch or had an injury record. Pitcher-seasons were excluded if they did not have pitch-tracking data for at least 20 four-seam fastballs or at least 20 sinkers from the previous season.
 digraph {
   node [shape = box, height = 1.1, width = 3]
   A [label = "All MLB and MiLB pitcher-seasons\nlevel A+ and above, 2018-2026\nN = 19,084"]
@@ -33,6 +60,20 @@ digraph {
   C -> D
 }
 ```
+
+### Pitch-Tracking Features
+
+The raw pitch types in the data reflect subjectivity because major-league pitch types are based on how the pitcher describes their pitches and minor-league pitch types are manually labeled by a person operating the pitch tracking system. To create more objective pitch types, we re-classified the type of each pitch based on its tracking data using quadratic discriminant analysis (QDA).[@hastie_elements_2009] We trained separate QDA classifiers for the minor leagues and for the major leagues. We trained each QDA classifier to predict raw pitch type using five features: pitch speed, horizontal break (flipped for left-handed pitchers), vertical break, spin rate, and the pitcher's average fastball speed (including both four-seam and two-seam). We excluded pitches labeled as slurve from the training data, forcing the model to classify those pitches as slider or curveball. Figure 2 illustrates horizontal/vertical movement distributions for breaking balls with glove-side movement, before and after pitch type re-classification. This demonstrates cleaner separation between pitch types after objective re-classification, with less overlap between pitch type distributions. The re-classified objective pitch type differed from the original pitch type for 18% of major-league pitches and 15% of minor-league pitches.
+
+Experts interviewed in the MLB report implicated certain non-fastball usage in the rise of injuries, particularly power off-speed pitches like the slider and the sweeper.[@blum_mlb_2024] The sweeper, a pitch characterized by extreme glove-side horizontal movement, has only become popular in recent years and received multiple mentions in the report. We calculated the usage rate, as a proportion of all pitches thrown, for each pitch types: *FB Usage*, *SI Usage*, *CT Usage*, *SL Usage*, *SW Usage*, *CB Usage*, *KC Usage*, *CH Usage*, and *SF Usage*.
+
+The primary focus of the 2024 MLB report on pitcher injuries was pitchers' pursuit of velocity and stuff.[@blum_mlb_2024] Specifically, spin rate was referenced by four different experts quoted in the report. Others mentioned horizontal and vertical ball movement. We calculated *Primary Velo* as the average release speed (miles per hour) of the pitcher's primary fastball (four-seam or two-seam, whichever was faster, minimum 20 pitches). For the same pitch type, we calculated *Primary Spin* as the average spin rate (revolutions per minute) and *Lateral Release Position* as the average horizontal release point (inches), with zero representing the center of the pitching rubber and larger numbers representing positions closer to third base for right-handed pitchers (closer to first base for left-handed pitchers).
+
+For pitchers with SL Usage > 10% and CB Usage > 10%, respectively, we calculated *SL Spin* and *CB Spin* analogously. For pitchers with FB Usage > 10%, we calculated *FB Vert Break* as the average induced vertical break on (four-seam) fastballs. To address the hypothesis that extreme horizontal movement (in either direction) is associated with injury risk, we calculated *Glove-Side Break* as the average horizontal break (inches) across off-speed pitches which generally break to the glove side (CT, SL, SW, CB, and KC). We calculated *Arm-Side Break* as the average horizontal break across off-speed pitches which generally break to the arm side (CH and SF). Arm-Side Break was only defined for pitcher-seasons in which CH Usage and SF Usage combined to be greater than 10%. Glove-Side Break was defined for all pitcher-seasons in our dataset. Additionally, for pitcher-seasons 2021 and later, we used *Stuff+* and *Location+* directly as features.
+
+The 2024 MLB report on pitcher injuries concluded that, alongside velocity and Stuff, max-effort training and performance was likely a primary contributor to pitching injuries.[@blum_mlb_2024] We calculated proxies for max-effort pitching using three different paradigms. The first paradigm calculates the standard deviation of velocity and Stuff metrics across individual pitches. Using this paradigm, we calculated *Primary Velo Std Dev*, *Primary Spin Std Dev*, *SL Spin Std Dev* and *CB Spin Std Dev*, corresponding to the features described above. The second paradigm calculates how close the pitcher's average velocity/Stuff metrics sit to peak effort. We defined *Primary Velo Effort Ratio* as the ratio of mean fastball release speed to 90th-percentile fastball release speed, and we defined *Primary Spin Effort Ratio* as the ratio of mean fastball spin rate to 90th-percentile fastball spin rate. The third paradigm compares velocity/Stuff metrics in high leverage versus all other scenarios. Using this paradigm, we calculated *Primary Velo Leverage Diff* as the difference between average fastball release speed in high leverage (> 90th-percentile leverage index) and all other situations. This last metric was only defined for pitcher-seasons with at least 100 fastballs thrown and at least 20 fastballs thrown in high leverage.
+
+### Proportional Hazards Regression
 
 ## Results
 
@@ -60,6 +101,17 @@ tab_univariate(coxph_univariate)
 pred_injury <- data.table::fread(file.path(output_dir, "models/pred_injury.csv"))
 fig_prob_injury_density(pred_injury)
 ```
+
+## Discussion
+
+### Limitations
+
+## Conclusion
+
+## References
+
+::: {#refs}
+:::
 
 ## Appendix
 
