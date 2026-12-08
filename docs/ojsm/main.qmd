@@ -3,7 +3,7 @@
 bibliography: ../references.bib
 csl: orthopaedic-journal-of-sports-medicine.csl
 execute:
-  cache: true
+  cache: false
   echo: false
 ---
 
@@ -91,7 +91,7 @@ data_year_over_year <- data.table::fread(file.path(output_dir, "models/data_year
 full_cohort <- pitchinj::summarize_cohort(data_year_over_year)
 ```
 
-The cohort comprised `{r} full_cohort$n` pitcher-seasons from `{r} full_cohort$distinct_pitchers` distinct pitchers: `{r} full_cohort$n_majors` from the major leagues 2018-2026 and `{r} full_cohort$n_minors` from the minor leagues 2022-2026. Starters contributed `{r} full_cohort$n_starter` pitcher-seasons, and relievers contributed `{r} full_cohort$n_reliever` pitcher-seasons. The average pitcher-season age was `{r} full_cohort$mean_age` years, and `{r} full_cohort$rate_past_injury` of pitcher-seasons had prior injury history. The average follow-up was `{r} full_cohort$mean_pitches` pitches before the first qualifying injury or censoring, yielding `{r} full_cohort$n_injury` injury events (`{r} full_cohort$rate_injury` of pitcher-seasons; `{r} full_cohort$rate_injury_per_1000` injuries per 1,000 pitches).
+The cohort comprised `{r} full_cohort$n` pitcher-seasons from `{r} full_cohort$distinct_pitchers` distinct pitchers: `{r} full_cohort$n_majors` from the major leagues 2018--2026 and `{r} full_cohort$n_minors` from the minor leagues 2022--2026. Starters contributed `{r} full_cohort$n_starter` pitcher-seasons, and relievers contributed `{r} full_cohort$n_reliever` pitcher-seasons. The average pitcher-season age was `{r} full_cohort$mean_age` years, and `{r} full_cohort$rate_past_injury` of pitcher-seasons had prior injury history. The average follow-up was `{r} full_cohort$mean_pitches` pitches before the first qualifying injury or censoring, yielding `{r} full_cohort$n_injury` injury events (`{r} full_cohort$rate_injury` of pitcher-seasons; `{r} full_cohort$rate_injury_per_1000` injuries per 1,000 pitches).
 
 @tbl-multivariate presents the results of the full multivariate proportional hazards regression model. Controlling for all of the other features in the model, a mile-per-hour increase in Primary Velo was associated with a 6% increase in injury hazard (95% CI: +4%, +8%). A standard-deviation increase in Primary Spin Rate was also associated with a 6% increase in injury hazard (95% CI: +2%, +10%). Other associations were not significant after adjusting for multiple hypothesis testing. There is some suggestive evidence that FB Vert Break, scaled by FB Usage, may be positively associated with injury hazard. Other than the fastball and the sinker, each pitch type group exhibited some suggestive evidence for positive association with injury hazard. However, the *p*-value for the composite Wald test was not significant even before adjusting for multiple testing. No other pitch-tracking features exhibited evidence of association with injury hazard.
 
@@ -154,35 +154,50 @@ After accounting for fastball velocity, a standard-deviation increase in primary
 
 ## Appendix
 
-```{r fig-calibration}
-cumulative_incidence_cv <- data.table::fread(
-  file.path(output_dir, "models/cumulative_incidence_cv.csv")
-)
-fig_calibration(cumulative_incidence_cv)
-```
-
-```{r tab-multivariate-ucl}
+::: {#tbl-multivarate-ucl}
+```{r tbl-multivariate-ucl}
 coxph_multivariate_ucl <- readRDS(file.path(output_dir, "models/coxph_multivariate_ucl.rds"))
 tab_multivariate(coxph_multivariate_ucl)
 ```
+Summary of full multivariate proportional hazards regression model for UCL injury leading to surgery. The pitch-type usage *p*-value tests the composite hypothesis that all pitch-type effects are zero.
+:::
 
+::: {#tbl-multivariate-hits-match}
 ```{r tab-multivariate-hits-matched}
 coxph_multivariate_hits_matched <- readRDS(
   file.path(output_dir, "models/coxph_multivariate_hits_matched.rds")
 )
 tab_multivariate(coxph_multivariate_hits_matched)
 ```
+Summary of multivariate proportional hazards regression model for injury lasting at least seven days, using a matched year range 2022--2026 for both major- and minor-league pitcher-seasons. The pitch-type usage *p*-value tests the composite hypothesis that all pitch-type effects are zero. Bold *p*-values are statistically significant using the Benjamini-Hochberg procedure to control the FDR at level $\alpha = 0.05$.
+:::
 
-```{r tab-multivariate-hits-majors}
+::: {#tbl-multivariate-hits-majors}
+```{r tbl-multivariate-hits-majors}
 coxph_multivariate_hits_majors <- readRDS(
   file.path(output_dir, "models/coxph_multivariate_hits_majors.rds")
 )
 tab_multivariate(coxph_multivariate_hits_majors)
 ```
+Summary of multivariate proportional hazards regression model for injury lasting at least seven days, using only major-league pitcher-seasons (4,315 pitcher-seasons from 2018--2026). The pitch-type usage *p*-value tests the composite hypothesis that all pitch-type effects are zero. Bold *p*-values are statistically significant using the Benjamini-Hochberg procedure to control the FDR at level $\alpha = 0.05$.
+:::
 
+::: {#tbl-mulitivariate-hits-minors}
 ```{r tab-multivariate-hits-minors}
 coxph_multivariate_hits_minors <- readRDS(
   file.path(output_dir, "models/coxph_multivariate_hits_minors.rds")
 )
 tab_multivariate(coxph_multivariate_hits_minors)
 ```
+Summary of multivariate proportional hazards regression model for injury lasting at least seven days, using only minor-league pitcher-seasons (7,918 pitcher seasons from 2022–-2026). The pitch-type usage *p*-value tests the composite hypothesis that all pitch-type effects are zero. Bold *p*-values are statistically significant using the Benjamini-Hochberg procedure to control the FDR at level $\alpha = 0.05$.
+:::
+
+::: {#fig-calibration}
+```{r fig-calibration}
+cumulative_incidence_cv <- data.table::fread(
+  file.path(output_dir, "models/cumulative_incidence_cv.csv")
+)
+fig_calibration(cumulative_incidence_cv)
+```
+Out-of-sample calibration for modeled pitcher-season injury probability. Pitchers were assigned out-of-sample injury probability predictions using 10-fold cross-validation and were split into 10 groups by decile of predicted injury probability. Within each group, the *x*-axis shows the average out-of-sample full-season injury probability, and the *y*-axis shows the full-season injury probability for the group using a Kaplan-Meier survival curve (with 95% confidence intervals).
+:::
