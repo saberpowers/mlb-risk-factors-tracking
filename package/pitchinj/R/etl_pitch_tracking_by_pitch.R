@@ -19,7 +19,9 @@ etl_pitch_tracking_by_pitch <- function() {
   
   pitcher_fastball_velo <- pitch_tracking_by_pitch |>
     dplyr::filter(
-      pitch_type %in% c("4-Seam Fastball", "Four-Seam", "Fastball", "Sinker", "2-Seam Fastball")
+      pitch_type %in% c(
+        "4-Seam Fastball", "Four-Seam", "Four-seam FB", "Fastball", "Sinker", "2-Seam Fastball"
+      )
     ) |>
     dplyr::group_by(pitcher, year) |>
     dplyr::summarize(fastball_velo = median(p_release_speed), .groups = "drop")
