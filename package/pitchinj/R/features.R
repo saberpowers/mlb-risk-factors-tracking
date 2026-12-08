@@ -38,13 +38,13 @@ default_features <- tibble::tribble(
   "velo_primary",                       "ballistics",   TRUE,     FALSE,  FALSE,        TRUE,           TRUE,           "TRUE",                           "Primary Velo",
   "spin_primary",                       "ballistics",   TRUE,     TRUE,   FALSE,        TRUE,           FALSE,          "TRUE",                           "Primary Spin Rate",
   "relx_primary",                       "ballistics",   TRUE,     TRUE,   FALSE,        TRUE,           FALSE,          "TRUE",                           "Lateral Release Location",
-  "vert_FB",                            "ballistics",   TRUE,     TRUE,   TRUE,         FALSE,          FALSE,          "usage_FB > 0.1",                 "FB Vert Break",
-  "spin_SL",                            "ballistics",   TRUE,     TRUE,   TRUE,         FALSE,          FALSE,          "usage_SL > 0.1",                 "SL Spin Rate",
-  "spin_CB",                            "ballistics",   TRUE,     TRUE,   TRUE,         FALSE,          FALSE,          "usage_CB > 0.1",                 "CB Spin Rate",
+  "vert_FB",                            "ballistics",   TRUE,     TRUE,   TRUE,         FALSE,          FALSE,          "usage_FB > 1",                   "FB Vert Break",                # the filter applies after scaling usage 10x; corresponds to > 10% usage
+  "spin_SL",                            "ballistics",   TRUE,     TRUE,   TRUE,         FALSE,          FALSE,          "usage_SL > 1",                   "SL Spin Rate",                 # the filter applies after scaling usage 10x; corresponds to > 10% usage
+  "spin_CB",                            "ballistics",   TRUE,     TRUE,   TRUE,         FALSE,          FALSE,          "usage_CB > 1",                   "CB Spin Rate",                 # the filter applies after scaling usage 10x; corresponds to > 10% usage
   "vert_FB_x_usage_FB",                 "ballistics",   FALSE,    FALSE,  FALSE,        TRUE,           TRUE,           "TRUE",                           "FB Vert Break*",
   "spin_SL_x_usage_SL",                 "ballistics",   FALSE,    FALSE,  FALSE,        TRUE,           FALSE,          "TRUE",                           "SL Spin Rate*",
   "horz_gloveside",                     "ballistics",   TRUE,     TRUE,   FALSE,        TRUE,           FALSE,          "TRUE",                           "Glove-Side Break",
-  "horz_armside",                       "ballistics",   TRUE,     TRUE,   TRUE,         FALSE,          FALSE,          "usage_CH + usage_SF > 0.1",      "Arm-Side Break",
+  "horz_armside",                       "ballistics",   TRUE,     TRUE,   TRUE,         FALSE,          FALSE,          "usage_CH + usage_SF > 1",        "Arm-Side Break",               # the filter applies after scaling usage 10x; corresponds to > 10% usage
   "stuff",                              "ballistics",   TRUE,     TRUE,   TRUE,         FALSE,          FALSE,          "!is.na(stuff)",                  "Stuff+",
   "location",                           "ballistics",   TRUE,     TRUE,   TRUE,         FALSE,          FALSE,          "!is.na(location)",               "Location+",
   "velo_sd_primary",                    "ballistics",   TRUE,     TRUE,   TRUE,         FALSE,          FALSE,          "TRUE",                           "Primary Velo Std Dev",
@@ -52,8 +52,8 @@ default_features <- tibble::tribble(
   "leverage_velo_diff",                 "ballistics",   TRUE,     TRUE,   TRUE,         FALSE,          FALSE,          "leverage_velo_count >= 20",      "Primary Velo Leverage Diff",
   "spin_sd_primary",                    "ballistics",   TRUE,     TRUE,   TRUE,         FALSE,          FALSE,          "TRUE",                           "Primary Spin Std Dev",
   "spin_primary_effort",                "ballistics",   TRUE,     TRUE,   TRUE,         FALSE,          FALSE,          "TRUE",                           "Primary Spin Effort Ratio",
-  "spin_sd_SL",                         "ballistics",   TRUE,     TRUE,   TRUE,         FALSE,          FALSE,          "usage_SL > 0.1",                 "SL Spin Std Dev",
-  "spin_sd_CB",                         "ballistics",   TRUE,     TRUE,   TRUE,         FALSE,          FALSE,          "usage_CB > 0.1",                 "CB Spin Std Dev",
+  "spin_sd_SL",                         "ballistics",   TRUE,     TRUE,   TRUE,         FALSE,          FALSE,          "usage_SL > 1",                   "SL Spin Std Dev",              # the filter applies after scaling usage 10x; corresponds to > 10% usage
+  "spin_sd_CB",                         "ballistics",   TRUE,     TRUE,   TRUE,         FALSE,          FALSE,          "usage_CB > 1",                   "CB Spin Std Dev",              # the filter applies after scaling usage 10x; corresponds to > 10% usage
   "dom_elbow_var_inv_max",              "biomechanics", TRUE,     TRUE,   TRUE,         FALSE,          TRUE,           "TRUE",                           "Elbow Varus Torque Max",
   "dom_elbow_var_inv_mer",              "biomechanics", TRUE,     TRUE,   TRUE,         FALSE,          FALSE,          "!is.na(dom_elbow_var_inv_mer)",  "Elbow Varus Torque @MSER",
   "arm_slot",                           "biomechanics", TRUE,     TRUE,   TRUE,         FALSE,          TRUE,           "TRUE",                           "Arm Slot",

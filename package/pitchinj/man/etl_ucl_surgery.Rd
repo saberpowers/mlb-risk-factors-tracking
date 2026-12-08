@@ -4,10 +4,12 @@
 \alias{etl_ucl_surgery}
 \title{Extract, transform and load UCL surgery data}
 \usage{
-etl_ucl_surgery(min_year = 2018)
+etl_ucl_surgery(min_year = 2018, source = c("private", "public"))
 }
 \arguments{
 \item{min_year}{integer, minimum year for which to return data}
+
+\item{source}{character, "private" or "public", which source to use for UCL records}
 }
 \value{
 a table of UCL injuries indexed by player_id and year

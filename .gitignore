@@ -2,6 +2,7 @@ input/
 output/
 
 # Quarto rendered and auxiliary files
+*.docx
 *.html
 *.pdf
 *_cache/

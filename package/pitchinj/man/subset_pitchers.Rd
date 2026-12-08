@@ -4,7 +4,7 @@
 \alias{subset_pitchers}
 \title{Subset Pitchers with Complete Data}
 \usage{
-subset_pitchers(data, reboot_glossary, verbose = TRUE)
+subset_pitchers(data, verbose = FALSE)
 }
 \arguments{
 \item{data}{A data frame containing pitcher information, including at least:
@@ -15,19 +15,16 @@ subset_pitchers(data, reboot_glossary, verbose = TRUE)
 \item{Feature columns required by \code{get_features()}, such as demographics,
 ballistics, and biomechanics variables.}
 }}
-
-\item{reboot_glossary}{a table of Reboot documentation from
-\code{\link{pitchinj::get_reboot_metrics()}}}
 }
 \value{
 A named list with three elements:
 \describe{
+\item{\code{full}}{The union of the majors (2018+) and minors (2022+) cohorts.}
+\item{\code{matched}}{The union of the majors (2022+) and minors (2022+) cohorts.}
 \item{\code{majors}}{Player-year combinations for major-league pitchers with complete
 demographics and ballistics features.}
-\item{\code{minors}}{Player-year combinations for minor-league pitchers (year > 2020)
+\item{\code{minors}}{Player-year combinations for minor-league pitchers (year > 2021)
 with complete demographics and ballistics features.}
-\item{\code{biomech}}{Player-year combinations (any level) with complete demographics,
-ballistics, and biomechanics features.}
 }
 }
 \description{
@@ -43,9 +40,10 @@ Rows with missing values in the required feature sets are removed before subsett
 \examples{
 \dontrun{
 pitcher_subsets <- subset_pitchers(pitcher_data)
-pitcher_subsets$majors   # majors with complete ballistics + demographics
-pitcher_subsets$minors   # minors (year > 2020) with complete ballistics + demographics
-pitcher_subsets$biomech  # pitchers with complete biomechanics
+pitcher_subsets$full     # pitchers with pitch-tracking data (majors 2018+, minors 2022+)
+pitcher_subsets$matched  # pitchers with pitch-tracking data (majors/minors 2022+)
+pitcher_subsets$majors   # majors pitchers with pitch-tracking data (2018+)
+pitcher_subsets$minors   # minors pitchers with pitch-tracking data (2022+)
 }
 
 }

@@ -50,6 +50,9 @@ feature_subset_univariate <- pitchinj::get_features(
   model = "univariate"
 )
 
+important_controls <- pitchinj::get_features(type = "demographic") |>
+  c("velo_primary", "spin_primary")
+
 coxph_univariate <- list()
 
 for (outcome in c("hits", "ucl")) {
@@ -78,7 +81,7 @@ for (outcome in c("hits", "ucl")) {
     # Estimate univariate Cox PH regression models
     coxph_univariate[[outcome]][[feature]] <- data_feature |>
       pitchinj::standardize_data(model = "univariate") |>
-      pitchinj::fit_injury_model(model = "coxph", features = feature)
+      pitchinj::fit_injury_model(model = "coxph", features = c(important_controls, feature))
 
     coxph_univariate[[outcome]][[feature]]$effect_unit <- data_feature |>
       dplyr::summarize(

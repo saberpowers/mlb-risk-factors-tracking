@@ -41,7 +41,7 @@ summarize_log_odds_regression <- function(fit,
   wald_p_value <- tibble::tibble(variable = NA_character_, p_value_wald = NA_real_)
   if ("coxph" %in% class(fit)) {
     estimate_column <- "coef"
-    standard_error_column <- "se(coef)"
+    standard_error_column <- "robust se"
     coef_matrix <- survival:::summary.coxph(fit)$coefficients
   } else if (any(c("clm", "glm") %in% class(fit))) {
     estimate_column <- "Estimate"

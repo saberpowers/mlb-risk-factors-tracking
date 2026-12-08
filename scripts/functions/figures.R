@@ -30,8 +30,8 @@ fig_pitch_class <- function(data,
       ggplot2::aes(x = x_break_hand, y = z_break_induced, color = pitch_type, linetype = pitch_type)
     ) +
     ggplot2::stat_ellipse(linewidth = 1) +
-    ggplot2::scale_color_manual(name = "Original Pitch Type", values = settings$color) +
-    ggplot2::scale_linetype_manual(name = "Original Pitch Type", values = settings$linetype) +
+    ggplot2::scale_color_manual(name = legend_label, values = settings$color) +
+    ggplot2::scale_linetype_manual(name = legend_label, values = settings$linetype) +
     ggplot2::labs(
       x = "Glove-side Horizontal Break (inches)",
       y = "Induced Vertical Break (inches)"
