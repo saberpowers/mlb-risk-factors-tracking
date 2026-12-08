@@ -43,6 +43,6 @@ for (year in years) {
       pitch_type, arm_angle, ax, ay, az, vx0, vy0, vz0, release_pos_x, release_pos_y, release_pos_z,
       release_speed, plate_x, plate_z, release_spin_rate,
     ) |>
-    data.table::fwrite(glue::glue("data/baseballsavant/{year}.csv"))
+    data.table::fwrite(glue::glue("input/data/baseballsavant/{year}.csv"))
 }
 parallel::stopCluster(cluster)
