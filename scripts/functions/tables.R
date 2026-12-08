@@ -40,7 +40,8 @@ tab_univariate <- function(coxph_univariate) {
       grouped_features = NULL,
       bold_p_value_threshold = 0,
       format_pretty = TRUE
-    )
+    ) |>
+      dplyr::slice(dplyr::n())    # the feature of interest is the last one by design
     univariate_table <- dplyr::bind_rows(univariate_table, univariate_row)
   }
 
@@ -62,7 +63,7 @@ tab_univariate <- function(coxph_univariate) {
       interval = "95% Conf. Int."
     ) |>
     flextable::align(j = ~ mean + sd + unit + effect + interval, align = "center", part = "all") |>
-    flextable::hline(i = 9) |>
+    flextable::hline(i = c(9, 15)) |>
     flextable::vline(j = 5) |>
     flextable::set_table_properties(layout = "autofit")
 }
