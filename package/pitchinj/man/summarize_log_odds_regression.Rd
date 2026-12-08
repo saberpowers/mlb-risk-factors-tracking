@@ -6,6 +6,7 @@
 \usage{
 summarize_log_odds_regression(
   fit,
+  effect_unit = NULL,
   grouped_features = c("usage_SI", "usage_CT", "usage_SLSW", "usage_CBKC", "usage_CHSF"),
   variable_labels = NA,
   format_pretty = FALSE,
@@ -17,6 +18,9 @@ summarize_log_odds_regression(
 \arguments{
 \item{fit}{A fitted model object. Supported types include objects of class
 \code{"coxph"}, \code{"clm"}, \code{"glm"}, \code{"brmsfit"}, and \code{"cv.glmnet"}.}
+
+\item{effect_unit}{optional table specifying the unit increase corresponding to the regression
+coefficient}
 
 \item{variable_labels}{An optional named character vector or \code{NA}. If provided, used to
 rename variables for display. Defaults to \code{NA}.}
