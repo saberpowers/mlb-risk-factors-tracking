@@ -114,12 +114,12 @@ fig_calibration <- function(cumulative_incidence_cv, fig_mode = c("light", "dark
     ggplot2::geom_errorbar(alpha = 0.2) +
     ggplot2::scale_color_manual(name = "Role", values = colors) +
     ggplot2::scale_x_continuous(
-      name = "Injury Probability",
+      name = "Out-of-Sample Modeled Injury Probability",
       breaks = breaks,
       labels = glue::glue("{100 * breaks}%")
     ) +
     ggplot2::scale_y_continuous(
-      name = "Injury Probability",
+      name = "Injury Probability from Empirical Survival Curve",
       breaks = breaks,
       labels = glue::glue("{100 * breaks}%")
     ) +
