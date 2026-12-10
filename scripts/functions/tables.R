@@ -1,4 +1,43 @@
 
+tab_vendor_translation <- function(vendor_translation) {
+
+  vendor_translation |>
+    dplyr::filter(!is.na(standard_error)) |>
+    dplyr::mutate(
+      pitch_type = factor(
+        x = pitch_type_new,
+        # specify levels to get desired row ordering
+        levels = c("FB", "SI", "CT", "SL", "SW", "CB", "KC", "CH", "SF")
+      ),
+      # translation is hawkeye minus trackman, and bias is trackman minus hawkeye (the negative)
+      bias = glue::glue("{-signif(translation, 2)} ± {signif(standard_error, 2)}")
+    ) |>
+    dplyr::select(pitch_type, metric, bias) |>
+    tidyr::pivot_wider(names_from = metric, values_from = bias) |>
+    dplyr::arrange(pitch_type) |>
+    dplyr::select(
+      pitch_type, p_release_speed, p_release_spin_rate, x_break_hand, z_break_induced, x_release
+    ) |>
+    flextable::flextable() |>
+    flextable::set_header_labels(
+      pitch_type = "Pitch Type",
+      p_release_speed = "Release Speed",
+      p_release_spin_rate = "Spin Rate",
+      x_break_hand = "Horizontal Break",
+      z_break_induced = "Vertical Break",
+      x_release = "Lateral Release Position"
+    ) |>
+    flextable::align(
+      j = ~ pitch_type + p_release_speed + p_release_spin_rate + x_break_hand + z_break_induced + x_release,
+      align = "center",
+      part = "all"
+    ) |>
+    flextable::add_header_row(values = c("", "Estimated Bias (TrackMan minus Hawk-Eye)"), colwidths = c(1, 5)) |>
+    flextable::hline(i = 1, border = officer::fp_border(width = 0), part = "header") |>
+    flextable::vline(j = 1) |>
+    flextable::set_table_properties(layout = "autofit")
+}
+
 tab_multivariate <- function(object) {
 
   object |>
