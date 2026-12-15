@@ -16,13 +16,13 @@
 #' 
 #' @export
 summarize_cohort <- function(data,
-                             cohort = c("full", "majors", "minors"),
+                             cohort = c("full", "matched", "majors", "minors"),
                              outcome = c("hits", "ucl")) {
   cohort <- match.arg(cohort)
   outcome <- match.arg(outcome)
   data_cohort <- data_year_over_year |>
     dplyr::inner_join(
-      y = pitchinj::subset_pitchers(data = data_year_over_year)$full,
+      y = pitchinj::subset_pitchers(data = data_year_over_year)[[cohort]],
       by = c("player_id", "year")
     ) |>
     dplyr::mutate(
