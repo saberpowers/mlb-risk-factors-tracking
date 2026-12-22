@@ -115,10 +115,15 @@ summarize_log_odds_regression <- function(fit,
 
     threshold_vec <- bold_p_value_threshold / length(p_value_vec) * 1:length(p_value_vec)
 
-    bold_p_value_treshold_adjusted <- max(threshold_vec[p_value_vec < threshold_vec])  
+    if (any(p_value_vec < threshold_vec)) {
+      bold_p_value_threshold_adjusted <- max(threshold_vec[p_value_vec < threshold_vec])  
+    } else {
+      bold_p_value_threshold_adjusted <- 0
+    }
+
 
     coef_table <- coef_table |>
-      dplyr::mutate(significant = p_value < bold_p_value_treshold_adjusted)
+      dplyr::mutate(significant = p_value < bold_p_value_threshold_adjusted)
 
   } else {
     coef_table$significant <- FALSE

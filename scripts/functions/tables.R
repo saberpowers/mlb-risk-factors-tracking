@@ -16,19 +16,19 @@ tab_vendor_translation <- function(vendor_translation) {
     tidyr::pivot_wider(names_from = metric, values_from = bias) |>
     dplyr::arrange(pitch_type) |>
     dplyr::select(
-      pitch_type, p_release_speed, p_release_spin_rate, x_break_hand, z_break_induced, x_release
+      pitch_type, p_release_speed, p_release_spin_rate, z_break_induced, x_break_hand, x_release
     ) |>
     flextable::flextable() |>
     flextable::set_header_labels(
       pitch_type = "Pitch Type",
       p_release_speed = "Release Speed",
       p_release_spin_rate = "Spin Rate",
-      x_break_hand = "Horizontal Break",
       z_break_induced = "Vertical Break",
+      x_break_hand = "Horizontal Break",
       x_release = "Lateral Release Position"
     ) |>
     flextable::align(
-      j = ~ pitch_type + p_release_speed + p_release_spin_rate + x_break_hand + z_break_induced + x_release,
+      j = ~ pitch_type + p_release_speed + p_release_spin_rate + z_break_induced + x_break_hand + x_release,
       align = "center",
       part = "all"
     ) |>

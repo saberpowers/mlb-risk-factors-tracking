@@ -1,5 +1,6 @@
 
 ---
+title: "Pitch-tracking risk factors for arm injury: Evidence from the MLB Health and Injury Tracking System"
 bibliography: ../references.bib
 csl: orthopaedic-journal-of-sports-medicine.csl
 execute:
@@ -16,13 +17,36 @@ source(file.path(root, "scripts/functions/tables.R"))
 output_dir <- file.path(root, "output")
 ```
 
+```{r load-data}
+data_year_over_year <- data.table::fread(file.path(output_dir, "models/data_year_over_year.csv"))
+full_cohort <- pitchinj::summarize_cohort(data_year_over_year)
+```
+
+## Abstract
+
+**Background:** Over the past decade, technological advancements have enabled the collection of pitch-tracking data at scale while professional baseball pitcher injuries have continued to rise. In 2024, Major League Baseball (MLB) released a report summarizing a survey of over 200 subject-matter experts on their opinions about potential risk factors, revealing many hypotheses.
+
+**Purpose:** The purpose of this study was to assess the statistical significance and practical significance of the association with survival until pitching arm injury for eight hypothesized risk factors from the MLB report, using a large cohort spanning major- and minor-league pitchers and high-quality injury data from the MLB Health and Injury Tracking System (HITS).
+
+**Study Design:** Cohort study; Level of evidence, 3.
+
+**Methods:** We constructed a retrospective cohort of `{r} full_cohort$n` pitcher-seasons from the major leagues (2018--2026) and the minor leagues (2022--2026). For each pitcher-season we obtained injury records from HITS, as well as prior-season pitch-tracking data from Hawk-Eye and TrackMan systems. Using demographic controls and pitch-tracking features, we estimated a multivariate proportional hazards regression model for pitches thrown until a pitching-arm injury lasting at least seven days until clearance. We tested eight hypotheses of interest from the 2024 MLB report, using the Benjamini-Hochberg procedure to control the false discovery rate at $\alpha = 0.05$. We interpreted the practical significance of the pitch-tracking risk factors by reporting modeled full-season injury probabilities for historical MLB pitcher-seasons.
+
+**Results:** A one mile-per-hour increase in primary fastball velocity was associated with a 6% increase in pitching arm injury hazard (95% CI: +4%, +8%). A 1-standard-deviaion increase in primary fastball spin rate was asssociated with a 6% increase in pitching arm injury hazard (95% CI: +2%, +10%). Using pitch-tracking features, modeled full-season injury probability ranged from 20% to 50% for historical MLB pitcher-seasons.
+
+**Conclusions:** The observational findings do not establish causality, but they identify fastball spin rate as a candidate for further prospective investigation of pitching-related injury.
+
+**Key Terms:** proportional hazards regression, survival analysis, shoulder injury, elbow injury, Major League Baseball
+
 ## Introduction
 
 Professional baseball pitchers face significant risk of pitching arm injuries in both Major League Baseball (MLB) and Minor League Baseball (MiLB).[@bullock_baseball_2021;@camp_summative_2018;@conte_injury_2016;@erickson_predicting_2016] More than a decade has passed since researchers identified the frequency of ulnar collateral ligament (UCL) injury in baseball pitchers as an epidemic.[@cain_outcome_2010;@conte_prevalence_2015;@ortiz_tommy_2014] In that time, the rates of UCL surgery and pitcher Injured List (IL) placements have only continued to rise.[@blum_mlb_2024] Pitchers who undergo UCL surgery often return to form, but some pitchers never return to play.[@erickson_rate_2014;@fleisig_biomechanical_2015;@jiang_analysis_2014;@makhni_performance_2014] Other types of pitcher injuries are smaller in impact per incidence but greater in number as the UCL accounts for only 5-7% of pitcher injuries in professional baseball.[@camp_summative_2018;@conte_injury_2016]
 
 Early research focused specifically on UCL injury in small datasets, establishing increased pitch velocity as a risk factor.[@chalmers_fastball_2016;@defroda_risk_2016;@prodromo_pitch_2016;@whiteside_predictors_2016] Results on pitch type usage[@keller_major_2016;@mayo_preventing_2021;@portney_influence_2019] and lateral release location[@portney_influence_2019;@whiteside_predictors_2016] were mixed. The past decade has seen a leap in technology for collecting pitch-tracking data at scale, and recent research has identified potential pitch-tracking risk factors for a broader set of pitching arm injuries with greater sample sizes. Other than velocity, potential risk factors from multiple studies on shoulder and elbow injuries include increases in non-fastball usage,[@mastroianni_advanced_2025;@oeding_pitch-tracking_2024] fastball spin rate,[@dillon_factors_2026;@oeding_pitch-tracking_2024;@slowik_pitch_2026] fastball break,[@oeding_pitch-tracking_2024;@platt_association_2021;@slowik_pitch_2026] slider break,[@platt_association_2021;@richards_slider_2026] Pitching+,[@mastroianni_advanced_2025;@slowik_pitch_2026] and arm angle.[@dillon_sidearm_2026;@richards_slider_2026;@slowik_pitch_2026] All of these studies used publicly available IL placement or UCL surgery data, and each study either did not account for pitching exposure[@oeding_pitch-tracking_2024;@richards_slider_2026] or did not restrict pitch-tracking features to be measured before the season of injury.[@dillon_factors_2026;@mastroianni_advanced_2025;@platt_association_2021;@slowik_pitch_2026]
 
-MLB recently conducted a study in which they solicited hypotheses from more than 200 subject-matter experts across a broad spectrum of disciplines.[@blum_mlb_2024] The report identified three categories of suspected contributors to the risk in pitching arm injuries over the last 20 years: velocity, "stuff", and max-effort pitching. Within "stuff" (a term referencing spin, break, and other non-velocity pitch-tracking metrics), experts pointed specifically to non-fastball usage, spin rate, extreme vertical break on fastballs, and extreme horizontal break on breaking balls (including the increasingly popular "sweeper" pitch type). The purpose of this study is to test the hypothesized risk factors from the 2024 MLB report on all pitching arm injuries, with UCL surgeries as a secondary outcome.
+MLB recently conducted a study in which they solicited hypotheses from more than 200 subject-matter experts across a broad spectrum of disciplines.[@blum_mlb_2024] The report identified three categories of suspected contributors to the risk in pitching arm injuries over the last 20 years: velocity, "stuff", and max-effort pitching. Within "stuff" (a term referencing spin, break, and other non-velocity pitch-tracking metrics), experts pointed specifically to non-fastball usage, spin rate, extreme vertical break on fastballs, and extreme horizontal break on breaking balls (including the increasingly popular "sweeper" pitch type). The purpose of this study was to assess the statistical significance and practical significance of the association with survival until pitching arm injury for eight hypothesized risk factors from the MLB report, using high-quality HITS injury data from a large cohort spanning major- and minor-league pitchers.
+
+<!-- TODO: Explain HITS in the introduction -->
 
 
 ## Methods
@@ -64,6 +88,8 @@ CONSORT diagram illustrating construction of study cohort. Pitcher-seaons met in
 
 ### Pitch-Tracking Features
 
+<!-- move this to data section -->
+
 Before calculating pitch-tracking features there were two issues to address: pitch type classifications were sometimes inconsistent with movement profiles, and the pitch-tracking data came from two different systems (TrackMan and Hawk-Eye). The raw pitch types reflect subjectivity because major-league pitch types are based on how the pitcher describes their pitches and minor-league pitch types are manually labeled by a person operating the pitch tracking system. To create more quantiatively consistent pitch types, we re-classified the type of each pitch based on its tracking data using quadratic discriminant analysis (QDA).[@hastie_elements_2009] We trained separate QDA classifiers for the minor leagues and for the major leagues. We trained each QDA classifier to predict raw pitch type using five features: pitch speed, horizontal break (flipped for left-handed pitchers), vertical break, spin rate, and the pitcher's average fastball speed (including both four-seam and two-seam). We excluded pitches labeled as slurve from the training data, forcing the model to classify those pitches as slider or curveball. Figure 2 illustrates horizontal/vertical break distributions for breaking balls with glove-side break, before and after pitch type re-classification, demonstrating cleaner separation between pitch types after quantitative re-classification The re-classified objective pitch type differed from the original pitch type for 18% of major-league pitches and 15% of minor-league pitches.
 
 ::: {#fig-pitch-reclass}
@@ -96,11 +122,6 @@ For each feature, we calculated the point estimate of the hazard ratio as well a
 Because variables lacking definitions for the full cohort could not enter the multivariate model without reducing the sample size, we included secondary exploratory analyses addressing these features using reduced models. Like the primary multivariate model, each reduced model was a proportional hazards regression stratified on level and role with effects for the additional demographic features: year, dominant side, past pitching arm injury, and player age. For each additional pitch-tracking feature explored, we estimated a separate reduced model using the pitch-tracking feature along with the demongraphic features. The features explored included all individual pitch type usage features and all max-effort pitching features, along with FB Vert Break, SL Spin Rate, CB Spin Rate, Arm-Side Break, Stuff+, and Location+, totaling 21 reduced exploratory models.
 
 ## Results
-
-```{r load-data}
-data_year_over_year <- data.table::fread(file.path(output_dir, "models/data_year_over_year.csv"))
-full_cohort <- pitchinj::summarize_cohort(data_year_over_year)
-```
 
 A total of `{r} full_cohort$distinct_pitchers` distinct pitchers contributed `{r} full_cohort$n` pitcher-seasons to the analysis cohort: `{r} full_cohort$n_majors` from the major leagues 2018--2026 and `{r} full_cohort$n_minors` from the minor leagues 2022--2026. Starters contributed `{r} full_cohort$n_starter` pitcher-seasons, and relievers contributed `{r} full_cohort$n_reliever` pitcher-seasons. The average pitcher-season age was `{r} full_cohort$mean_age` years, and `{r} full_cohort$rate_past_injury` of pitcher-seasons had prior injury history. The average follow-up was `{r} full_cohort$mean_pitches` pitches before the first qualifying injury or censoring, yielding `{r} full_cohort$n_injury` injury events (`{r} full_cohort$rate_injury` of pitcher-seasons; `{r} full_cohort$rate_injury_per_1000` injuries per 1,000 pitches).
 
@@ -140,13 +161,11 @@ Summary of reduced proportional hazards regression models for injury lasting at 
 
 ## Discussion
 
-The results in @tbl-multivariate replicate well-established prior findings associating fastball velocity with increased injury hazard. Beyond velocity, we found a positive association between primary fastball spin rate and injury hazard although the statistical significance of this finding is sensitive to study design choices. The results permit interpretation of practical significance, not just statistical significance. A mile-per-hour increase in primary fastball velocity is associated with a 6% increase in injury hazard (95% CI: +4%, +8%), and a standard-deviation increase in primary fastball spin rate is also associated with a 6% increase in injury hazard (95% CI: +2%, +10%). While these effects may seem small in isolation, risk factors compound. Modeled full-season injury probability is as high as 50% and as low as 20% for historical pitcher-seasons.
-
-<!-- TODO: Add hypothesized mechanism for spin rate risk factor -->
+The results in @tbl-multivariate replicate well-established prior findings associating fastball velocity with increased injury hazard. Beyond velocity, we found a positive association between primary fastball spin rate and injury hazard although the statistical significance of this finding is sensitive to study design choices. The results permit interpretation of practical significance, not just statistical significance. A mile-per-hour increase in primary fastball velocity is associated with a 6% increase in injury hazard (95% CI: +4%, +8%), and a standard-deviation increase in primary fastball spin rate is also associated with a 6% increase in injury hazard (95% CI: +2%, +10%). One hypothesized mechanism for spin rate as a risk factor for injury is that the required grip to generate spin fatigues the flexor-pronator musculature, reducing its contribution to elbow stability.[@freehill_tommy_2026] While these effects may seem small in isolation, risk factors compound. Modeled full-season injury probability is as high as 50% and as low as 20% for historical pitcher-seasons.
 
 @tbl-multivariate also exhibits suggestive (but inconclusive) evidence of positive association with injury hazard for four-seam fastball vertical break and off-speed usage, i.e. usage of pitch types other than fastball and sinker. Four-seam fastball vertical break is mechnically related to fastball velocity and fastball spin rate, and @tbl-univariate provides suggestive evidence that it may be associated with injury hazard above and beyond what is explained by velocity and spin rate. It is interesting that cutter, slider/sweeper, curveball/knuckle curve, and changeup/splitter usage are all positively associated with injury hazard although this study did not pre-specify the hypothesis that off-speed pitches are a risk factor for pitcher injuries.
 
-Among the many risk factors hypothesized in the MLB report, the result of this study did not reveal evidence to support any others, including slider spin rate and Stuff+. However, the results do not disprove association. For example, the confidence interval for a standard-deviation increase in Stuff+ does not preclude an associated 8% increase in injury hazard. @tbl-univariate includes seven different features attempting to quantify max-effort pitching, but none of them exhibited strong evidence for association with injury hazard despite a clear mechanistic link between effort and injury hazard.[@citation] Effort is not directly observable from pitch-tracking data, and these features may not be strong approximations of effort.
+Among the many risk factors hypothesized in the MLB report, the result of this study did not reveal evidence to support any others, including slider spin rate and Stuff+. However, the results do not disprove association. For example, the confidence interval for a standard-deviation increase in Stuff+ does not preclude an associated 8% increase in injury hazard. @tbl-univariate includes seven different features attempting to quantify max-effort pitching, but none of them exhibited strong evidence for association with injury hazard despite the biological plausibility of greater pitching effort increasing injury risk. Effort is not directly observable from pitch-tracking data, and these features may not be strong approximations of effort.
 
 Still, this is a starkly different conclusion from Dillon et al.[@dillon_factors_2026], which found nominally significant assocations with injury burden for many pitch-tracking features, including slider spin rate and Stuff+. Despite similar scope, the present study design differs in many ways from Dillon et al.[@dillon_factors_2026]. Most notably, Dillon et al.[@dillon_factors_2026] used pitcher-careers as the unit of observation and modeled cumulative Injured List (IL) days as the outcome, with a log-pitch exposure offset. While incorporating injury severity could truly increase statistical power, the modeled outcome influences the measured exposure, which could artificially increase statistical power. Additionally, the pitcher-career observation unit does not place risk factors before outcomes temporally, further distancing the results from causality.
 
@@ -165,6 +184,10 @@ After accounting for fastball velocity, a standard-deviation increase in primary
 
 ## Appendix
 
+### Bias in Pitch-Tracking Systems
+
+@tbl-vendor-translation reports the average difference between TrackMan measurements and Hawk-Eye measures, for pitcher-seasons recorded by both systems. Across pitch types, TrackMan tends to report slightly higher release speeds, spin rates and lateral release positions. TrackMan also tends to report slightly greater magnitudes of vertical and horizontal break because fastballs (FB) and sinkers (SI) generally have positive vertical break and off-speed pitches generally have negative vertical break. Fastballs, sinkers, changeups (CH), and splitters (SF) generally have negative horizontal break, and breaking balls generally have positive vertical break. The study design accounts for this system bias by subtracting the estimated bias from each TrackMan measurement.
+
 ::: {#tbl-vendor-translation}
 ```{r table-vendor-translation}
 vendor_translation <- data.table::fread(file.path(output_dir, "models/vendor_translation.csv"))
@@ -173,13 +196,28 @@ tab_vendor_translation(vendor_translation)
 Estimated bias between TrackMan and Hawk-Eye pitch tracking, with standard errors. For each pitch type and metric, the bias is the average difference between system measurements across all pitcher-seasons with at least 10 pitches tracked by both systems.
 :::
 
-::: {#tbl-multivarate-ucl}
+### Sensitivity Analyses
+
+This section analyzes the sensitivity of the primary results to outcome and cohort definition. For the outcome, we consider UCL surgery as an alternative to pitching arm injuries recorded in the HITS data. For the cohort, we consider restricting the year range of major-league pitcher-seasons to match the year range available for minior-league pitcher-seasons, and we consider separate analyses of major-league and minor-league cohorts.
+
+```{r summarize-cohorts}
+full_cohort_ucl <- pitchinj::summarize_cohort(data_year_over_year, outcome = "ucl")
+full_cohort_matched <- pitchinj::summarize_cohort(data_year_over_year, cohort = "matched")
+full_cohort_majors <- pitchinj::summarize_cohort(data_year_over_year, cohort = "majors")
+full_cohort_minors <- pitchinj::summarize_cohort(data_year_over_year, cohort = "minors")
+```
+
+@tbl-multivariate-ucl presents the results of the full multivariate proportional hazards regression model using UCL surgery as the injury outcome. For this outcome, the average follow-up was `{r} full_cohort_ucl$mean_pitches` pitches before UCL surgery or censoring, yielding `{r} full_cohort_ucl$n_injury` injury events (`{r} full_cohort_ucl$rate_injury` of pitcher-seasons; `{r} full_cohort_ucl$rate_injury_per_1000` injuries per 1,000 pitches). The results are generally consistent with @tbl-multivariate but with wider confidence intervals due to the smaller number of injury events. One notable difference is increased evidence for SL+SW Usage and CH+SF Usage as risk factors, but the model still fails to reject the null hypothesis of no effect for pitch type usage.
+
+::: {#tbl-multivariate-ucl}
 ```{r table-multivariate-ucl}
 coxph_multivariate_ucl <- readRDS(file.path(output_dir, "models/coxph_multivariate_ucl.rds"))
 tab_multivariate(coxph_multivariate_ucl)
 ```
 Summary of full multivariate proportional hazards regression model for UCL injury leading to surgery. The pitch-type usage *p*-value tests the composite hypothesis that all pitch-type effects are zero.
 :::
+
+@tbl-multivariate-hits-match presents the results of the full multivariate proportional hazards regression model restricting major-league pitcher-seasons to 2022--2026, matching the avaiability of minor-league pitcher-seasons. The results are consistent with @tbl-multivariate but with wider confidence intervals due to the smaller sample size (`{r} full_cohort_matched$n` vs. `{r} full_cohort$n` pitcher-seasons).
 
 ::: {#tbl-multivariate-hits-match}
 ```{r table-multivariate-hits-matched}
@@ -191,6 +229,8 @@ tab_multivariate(coxph_multivariate_hits_matched)
 Summary of multivariate proportional hazards regression model for injury lasting at least seven days, using a matched year range 2022--2026 for both major- and minor-league pitcher-seasons. The pitch-type usage *p*-value tests the composite hypothesis that all pitch-type effects are zero. Bold *p*-values are statistically significant using the Benjamini-Hochberg procedure to control the FDR at level $\alpha = 0.05$.
 :::
 
+@tbl-multivariate-hits-majors presents the results of the full multivariate proportional hazards regression model using only major-league pitcher-seasons. The results are consistent with @tbl-multivariate but with wider confidence intervals due to the smaller sample size (`{r} full_cohort_majors$n` vs. `{r} full_cohort$n` pitcher-seasons). One notable difference is increased evidence for Primary Velo Effort Ratio as a risk factor (in the hypothesized direction), but the statistical significance of this finding does not survive adjustment for multiple testing.
+
 ::: {#tbl-multivariate-hits-majors}
 ```{r table-multivariate-hits-majors}
 coxph_multivariate_hits_majors <- readRDS(
@@ -200,6 +240,8 @@ tab_multivariate(coxph_multivariate_hits_majors)
 ```
 Summary of multivariate proportional hazards regression model for injury lasting at least seven days, using only major-league pitcher-seasons (4,315 pitcher-seasons from 2018--2026). The pitch-type usage *p*-value tests the composite hypothesis that all pitch-type effects are zero. Bold *p*-values are statistically significant using the Benjamini-Hochberg procedure to control the FDR at level $\alpha = 0.05$.
 :::
+
+@tbl-multivariate-hits-majors presents the results of the full multivariate proportional hazards regression model using only minor-league pitcher-seasons. The results are consistent with @tbl-multivariate but with wider confidence intervals due to the smaller sample size (`{r} full_cohort_minors$n` vs. `{r} full_cohort$n` pitcher-seasons). One notable difference is increased evidence for Primary Velo Effort Ratio as a risk factor (in the hypothesized direction), but the statistical significance of this finding does not survive adjustment for multiple testing.
 
 ::: {#tbl-mulitivariate-hits-minors}
 ```{r table-multivariate-hits-minors}
@@ -211,6 +253,12 @@ tab_multivariate(coxph_multivariate_hits_minors)
 Summary of multivariate proportional hazards regression model for injury lasting at least seven days, using only minor-league pitcher-seasons (7,918 pitcher seasons from 2022–-2026). The pitch-type usage *p*-value tests the composite hypothesis that all pitch-type effects are zero. Bold *p*-values are statistically significant using the Benjamini-Hochberg procedure to control the FDR at level $\alpha = 0.05$.
 :::
 
+All of the sensitivity analyses yield results that are consistent with the primary analysis. The statistical significance of the Primary Spin Rate finding is sensitive to outcome and cohort definition, but this is to be expected because of reduced sample sizes in the sensitivity analyses. The primary analysis reflects design choices which maximize sample size and therefore statistical power.
+
+### Model Validation
+
+To validate the modeled full-season injury probabilities in @fig-prob-injury-density, we evaluated the out-of-sample calibration of the model predictions. First, we randomly assigned pitcher-season to 10 cross-validation folds, blocked by pitcher so that no pitcher appeared across multiple folds. For each fold, we held it out and estimated the multivariate proportional hazards regression model using the nine other folds to generate out-of-sample full-season injury probability predictions for the held-out fold. Given the out-of-sample predictions for all pitcher-seasons, we divided pitcher-seasons into 10 buckets of injury hazard deciles (10 starter buckets, 10 reliever buckets). Within each bucket we used a Kaplan-Meier survival curve to estimate the full-season survival probability using observed outcomes in the bucket.
+
 ::: {#fig-calibration}
 ```{r figure-calibration}
 cumulative_incidence_cv <- data.table::fread(
@@ -220,3 +268,5 @@ fig_calibration(cumulative_incidence_cv)
 ```
 Out-of-sample calibration for modeled pitcher-season injury probability. Pitchers were assigned out-of-sample injury probability predictions using 10-fold cross-validation and were split into 10 groups by decile of predicted injury probability. Within each group, the *x*-axis shows the average out-of-sample full-season injury probability, and the *y*-axis shows the full-season injury probability for the group using a Kaplan-Meier survival curve (with 95% confidence intervals).
 :::
+
+@fig-calibration compares the mean out-of-sample injury probability against the full-season injury probability from the empirical survival curve for each bucket of pitcher-seasons. For a well-calibrated model, these two values should line up, with all points lying close to the diagonal line. The modeled injury probabilities exhibit good calibration for starters. For relievers, there is some evidence of miscalibration in that the highest-risk bucket lies below the diagonal line and the lowest-risk bucket lies above the diagonal line. However, among 95% confidence intervals plotted, 19 of 20 (95%) overlap the diagonal line, so there is no strong evidence of miscalibration.
